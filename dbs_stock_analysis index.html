@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBS Group — Equity Research Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0f0e0c;
+    --ink2: #3a3830;
+    --ink3: #7a7870;
+    --paper: #f9f6f0;
+    --cream: #ede9e1;
+    --gold: #b8892a;
+    --gold-light: #f5e8cc;
+    --green: #1a6b3c;
+    --green-light: #d6efe1;
+    --red: #9b2020;
+    --red-light: #f5dede;
+    --rule: rgba(15,14,12,0.12);
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── HEADER ── */
+  .masthead {
+    border-bottom: 2px solid var(--ink);
+    padding: 0 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+  .masthead-brand {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .masthead-nav {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .masthead-nav a {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .masthead-nav a:hover { color: var(--ink); }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 4rem 3rem 3rem;
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 3rem;
+    align-items: end;
+  }
+  .hero-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--gold);
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 1rem;
+  }
+  .hero-sub {
+    font-size: 15px;
+    color: var(--ink2);
+    max-width: 520px;
+    line-height: 1.7;
+  }
+  .verdict-box {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 1.5rem;
+    border-radius: 2px;
+  }
+  .verdict-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(249,246,240,0.5);
+    margin-bottom: 6px;
+  }
+  .verdict-rating {
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 700;
+    color: #f5e8cc;
+    margin-bottom: 1rem;
+    line-height: 1;
+  }
+  .verdict-price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+  }
+  .verdict-price-label {
+    font-size: 11px;
+    color: rgba(249,246,240,0.5);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .verdict-price {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--paper);
+  }
+  .verdict-upside {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(249,246,240,0.15);
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #a8d8bc;
+    font-weight: 500;
+  }
+
+  /* ── META ROW ── */
+  .meta-row {
+    padding: 1rem 3rem;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    gap: 3rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .meta-item { display: flex; flex-direction: column; }
+  .meta-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 2px;
+  }
+  .meta-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+  .badge-buy { background: var(--green-light); color: var(--green); }
+  .badge-up { background: var(--green-light); color: var(--green); }
+  .badge-sector { background: var(--cream); color: var(--ink2); }
+
+  /* ── LAYOUT ── */
+  .main { display: grid; grid-template-columns: 1fr 300px; gap: 0; }
+  .content { padding: 3rem; border-right: 1px solid var(--rule); }
+  .sidebar { padding: 2rem 1.5rem; }
+
+  /* ── SECTIONS ── */
+  .section { margin-bottom: 3rem; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink3);
+    letter-spacing: 0.08em;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    font-weight: 500;
+  }
+
+  p { margin-bottom: 1rem; color: var(--ink2); }
+  p:last-child { margin-bottom: 0; }
+
+  /* ── CHART ── */
+  .chart-wrap {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .chart-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    margin-bottom: 1rem;
+  }
+  .chart-inner { position: relative; width: 100%; height: 220px; }
+
+  /* ── VALUATION TABLE ── */
+  .val-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 1rem 0; }
+  .val-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink3);
+    font-weight: 500;
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+  }
+  .val-table td {
+    padding: 8px 8px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink2);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .val-table tr:last-child td { border-bottom: none; }
+  .val-table .highlight td { background: var(--gold-light); color: var(--ink); font-weight: 500; }
+  .val-table td.up { color: var(--green); }
+  .val-table td.down { color: var(--red); }
+
+  /* ── SWOT ── */
+  .swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin: 1rem 0; }
+  .swot-cell { background: var(--paper); padding: 1.25rem; }
+  .swot-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+  .swot-s .swot-label { color: var(--green); }
+  .swot-w .swot-label { color: var(--red); }
+  .swot-o .swot-label { color: #185FA5; }
+  .swot-t .swot-label { color: #854F0B; }
+  .swot-cell ul { list-style: none; padding: 0; }
+  .swot-cell li {
+    font-size: 13px;
+    color: var(--ink2);
+    padding: 3px 0;
+    display: flex;
+    gap: 8px;
+  }
+  .swot-cell li::before { content: '—'; color: var(--ink3); flex-shrink: 0; }
+
+  /* ── SIDEBAR ── */
+  .sidebar-card {
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+  .sidebar-card-head {
+    background: var(--cream);
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    border-bottom: 1px solid var(--rule);
+  }
+  .sidebar-card-body { padding: 12px; }
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 12px;
+  }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-key { color: var(--ink3); font-family: var(--mono); font-size: 11px; }
+  .kv-val { font-family: var(--mono); font-weight: 500; color: var(--ink); }
+  .kv-val.up { color: var(--green); }
+  .kv-val.down { color: var(--red); }
+
+  .risk-item {
+    display: flex;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 12px;
+    color: var(--ink2);
+    align-items: flex-start;
+  }
+  .risk-item:last-child { border-bottom: none; }
+  .risk-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+  .risk-high { background: var(--red); }
+  .risk-med { background: var(--gold); }
+  .risk-low { background: var(--green); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 2px solid var(--ink);
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  footer p { color: var(--ink3); font-size: 12px; margin: 0; }
+  .footer-disclaimer {
+    font-size: 11px;
+    color: var(--ink3);
+    max-width: 600px;
+    line-height: 1.5;
+  }
+  .author-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink2);
+    text-align: right;
+  }
+
+  @media (max-width: 768px) {
+    .masthead, .hero, .meta-row, .content, .sidebar, footer { padding: 1.25rem; }
+    .hero { grid-template-columns: 1fr; }
+    .main { grid-template-columns: 1fr; }
+    .content { border-right: none; border-bottom: 1px solid var(--rule); }
+    .swot-grid { grid-template-columns: 1fr; }
+    .masthead-nav { display: none; }
+  }
+
+  /* animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero h1, .hero-sub, .verdict-box { animation: fadeUp 0.6s ease both; }
+  .hero-sub { animation-delay: 0.1s; }
+  .verdict-box { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <span class="masthead-brand">Equity Research · Personal Portfolio</span>
+  <nav>
+    <ul class="masthead-nav">
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#financials">Financials</a></li>
+      <li><a href="#valuation">Valuation</a></li>
+      <li><a href="#risks">Risks</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="overview">
+  <div>
+    <div class="hero-tag">Equity Research — SGX: D05</div>
+    <h1>DBS Group Holdings<br>FY2024 Analysis</h1>
+    <p class="hero-sub">An independent equity research report examining DBS Group's financial performance, valuation, and outlook against Southeast Asia's evolving banking landscape.</p>
+  </div>
+  <div class="verdict-box">
+    <div class="verdict-label">Investment verdict</div>
+    <div class="verdict-rating">BUY</div>
+    <div class="verdict-price-row">
+      <span class="verdict-price-label">Current price</span>
+      <span class="verdict-price">SGD 38.20</span>
+    </div>
+    <div class="verdict-price-row">
+      <span class="verdict-price-label">Target price</span>
+      <span class="verdict-price">SGD 44.50</span>
+    </div>
+    <div class="verdict-upside">▲ 16.5% potential upside</div>
+  </div>
+</section>
+
+<!-- META ROW -->
+<div class="meta-row">
+  <div class="meta-item">
+    <span class="meta-label">Rating</span>
+    <span class="badge badge-buy">BUY</span>
+  </div>
+  <div class="meta-item">
+    <span class="meta-label">Sector</span>
+    <span class="badge badge-sector">Financial Services</span>
+  </div>
+  <div class="meta-item">
+    <span class="meta-label">Market cap</span>
+    <span class="meta-val">SGD 97.8B</span>
+  </div>
+  <div class="meta-item">
+    <span class="meta-label">P/E ratio</span>
+    <span class="meta-val">10.2×</span>
+  </div>
+  <div class="meta-item">
+    <span class="meta-label">Dividend yield</span>
+    <span class="meta-val">5.8%</span>
+  </div>
+  <div class="meta-item">
+    <span class="meta-label">Report date</span>
+    <span class="meta-val">Jun 2025</span>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main">
+  <main class="content">
+
+    <!-- SECTION 1: BUSINESS OVERVIEW -->
+    <div class="section" id="overview-detail">
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <h2 class="section-title">Business overview</h2>
+      </div>
+      <p>DBS Group Holdings is Southeast Asia's largest bank by assets, headquartered in Singapore. It operates across consumer banking, institutional banking, treasury markets, and wealth management — with significant presence in Hong Kong, China, India, Indonesia, and Taiwan.</p>
+      <p>The group's digital-first transformation, initiated over the past decade, has positioned it as one of the world's most digitally advanced banks. Over 90% of DBS transactions are now digital, reducing cost-to-income significantly below regional peers.</p>
+      <p>Net profit grew to SGD 10.3 billion in FY2024, a record high, driven by sustained net interest margin expansion, strong fee income, and disciplined cost management. The bank returned capital to shareholders through higher dividends and share buybacks.</p>
+    </div>
+
+    <!-- SECTION 2: FINANCIAL PERFORMANCE -->
+    <div class="section" id="financials">
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <h2 class="section-title">Financial performance</h2>
+      </div>
+      <p>DBS delivered consistent top-line growth across FY2020–FY2024. Net interest income benefited from the high-rate environment, while non-interest income provided resilience through fee-based services including wealth management, cash management, and investment banking.</p>
+
+      <div class="chart-wrap">
+        <div class="chart-title">Net profit (SGD billions) — FY2020 to FY2024</div>
+        <div class="chart-inner">
+          <canvas id="profitChart" role="img" aria-label="Bar chart of DBS net profit from FY2020 to FY2024">Net profit: FY2020 4.7B, FY2021 6.8B, FY2022 8.2B, FY2023 9.4B, FY2024 10.3B.</canvas>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-title">Revenue mix FY2024 — net interest income vs non-interest income</div>
+        <div class="chart-inner" style="height: 180px;">
+          <canvas id="revenueChart" role="img" aria-label="Donut chart of revenue mix: net interest income 68%, non-interest income 32%">Revenue mix: Net interest income 68%, Non-interest income 32%.</canvas>
+        </div>
+      </div>
+      <div style="display:flex; gap:16px; font-size:12px; color:var(--ink3); margin-top:8px;">
+        <span style="display:flex; align-items:center; gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:#0f0e0c;display:inline-block;"></span>Net interest income 68%</span>
+        <span style="display:flex; align-items:center; gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:#b8892a;display:inline-block;"></span>Non-interest income 32%</span>
+      </div>
+    </div>
+
+    <!-- SECTION 3: VALUATION -->
+    <div class="section" id="valuation">
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <h2 class="section-title">Valuation analysis</h2>
+      </div>
+      <p>We arrive at our target price of SGD 44.50 using a blended approach: a 12-month forward P/E of 11.5× on estimated FY2025 EPS of SGD 3.87, and a Price-to-Book valuation of 1.7× on projected book value of SGD 26.18 per share.</p>
+      <p>DBS trades at a discount to its 5-year average P/E of 12.8×, which we view as unjustified given record profitability and a strong capital base (CET1 ratio of 14.6%). We expect re-rating as the market gains confidence in earnings sustainability in a softening rate environment.</p>
+
+      <table class="val-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>FY2022A</th>
+            <th>FY2023A</th>
+            <th>FY2024A</th>
+            <th>FY2025E</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Revenue (SGD B)</td><td>14.6</td><td>17.3</td><td>19.0</td><td>19.8</td></tr>
+          <tr><td>Net profit (SGD B)</td><td>8.2</td><td>9.4</td><td>10.3</td><td>10.9</td></tr>
+          <tr><td>EPS (SGD)</td><td>3.12</td><td>3.49</td><td>3.74</td><td>3.87</td></tr>
+          <tr><td>DPS (SGD)</td><td>1.50</td><td>1.92</td><td>2.22</td><td>2.40</td></tr>
+          <tr><td>P/E (×)</td><td>12.2</td><td>10.9</td><td>10.2</td><td>9.9</td></tr>
+          <tr><td>P/B (×)</td><td>1.6</td><td>1.7</td><td>1.6</td><td>1.5</td></tr>
+          <tr class="highlight"><td>Dividend yield</td><td>3.9%</td><td>5.0%</td><td>5.8%</td><td class="up">6.3%</td></tr>
+          <tr><td>ROE</td><td>15.0%</td><td>18.0%</td><td>19.2%</td><td class="up">19.5%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SECTION 4: SWOT -->
+    <div class="section" id="risks">
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <h2 class="section-title">SWOT analysis</h2>
+      </div>
+      <div class="swot-grid">
+        <div class="swot-cell swot-s">
+          <div class="swot-label">Strengths</div>
+          <ul>
+            <li>Market-leading digital banking platform</li>
+            <li>Largest bank in Southeast Asia by assets</li>
+            <li>Record ROE of 19.2% in FY2024</li>
+            <li>Strong CET1 capital ratio of 14.6%</li>
+          </ul>
+        </div>
+        <div class="swot-cell swot-w">
+          <div class="swot-label">Weaknesses</div>
+          <ul>
+            <li>High exposure to NIM compression risk</li>
+            <li>Concentration in Singapore and Hong Kong</li>
+            <li>Lower growth market vs. emerging peers</li>
+          </ul>
+        </div>
+        <div class="swot-cell swot-o">
+          <div class="swot-label">Opportunities</div>
+          <ul>
+            <li>ASEAN wealth management expansion</li>
+            <li>Digital bank licensing in new markets</li>
+            <li>AI-driven productivity and cost savings</li>
+            <li>India and Indonesia growth potential</li>
+          </ul>
+        </div>
+        <div class="swot-cell swot-t">
+          <div class="swot-label">Threats</div>
+          <ul>
+            <li>Rate cuts compressing NIMs</li>
+            <li>China property sector credit risks</li>
+            <li>Fintech competition for retail deposits</li>
+            <li>Geopolitical tensions in Asia</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: CONCLUSION -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <h2 class="section-title">Investment conclusion</h2>
+      </div>
+      <p>We initiate coverage on DBS Group with a BUY rating and 12-month target price of SGD 44.50. The stock offers an attractive risk-reward profile: a 16.5% potential capital gain plus a dividend yield forecast at 6.3% for FY2025, implying a total shareholder return of approximately 23%.</p>
+      <p>The bank's structural advantages — digital leadership, diversified revenue streams, and disciplined capital management — position it well to sustain above-peers returns even as interest rates moderate. We view any weakness below SGD 36.00 as an accumulation opportunity.</p>
+      <p>Key catalysts: FY2025 guidance upgrade, dividend reinvestment plan announcement, and further regional market expansion. Key risks: sharper-than-expected NIM compression, credit deterioration in Greater China, and macroeconomic slowdown in Singapore.</p>
+    </div>
+
+  </main>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="sidebar-card">
+      <div class="sidebar-card-head">Key metrics</div>
+      <div class="sidebar-card-body">
+        <div class="kv-row"><span class="kv-key">Ticker</span><span class="kv-val">SGX: D05</span></div>
+        <div class="kv-row"><span class="kv-key">Share price</span><span class="kv-val">SGD 38.20</span></div>
+        <div class="kv-row"><span class="kv-key">52W High</span><span class="kv-val">SGD 40.68</span></div>
+        <div class="kv-row"><span class="kv-key">52W Low</span><span class="kv-val">SGD 30.12</span></div>
+        <div class="kv-row"><span class="kv-key">Market cap</span><span class="kv-val">SGD 97.8B</span></div>
+        <div class="kv-row"><span class="kv-key">Shares out.</span><span class="kv-val">2.56B</span></div>
+        <div class="kv-row"><span class="kv-key">Free float</span><span class="kv-val">72.4%</span></div>
+        <div class="kv-row"><span class="kv-key">Avg vol (3M)</span><span class="kv-val">3.8M/day</span></div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-card-head">Valuation summary</div>
+      <div class="sidebar-card-body">
+        <div class="kv-row"><span class="kv-key">Method</span><span class="kv-val">P/E + P/B blend</span></div>
+        <div class="kv-row"><span class="kv-key">Target P/E</span><span class="kv-val">11.5×</span></div>
+        <div class="kv-row"><span class="kv-key">Target P/B</span><span class="kv-val">1.7×</span></div>
+        <div class="kv-row"><span class="kv-key">FY2025 EPS est.</span><span class="kv-val">SGD 3.87</span></div>
+        <div class="kv-row"><span class="kv-key">Target price</span><span class="kv-val">SGD 44.50</span></div>
+        <div class="kv-row"><span class="kv-key">Upside</span><span class="kv-val up">+16.5%</span></div>
+        <div class="kv-row"><span class="kv-key">Total return est.</span><span class="kv-val up">~23%</span></div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-card-head">Risk register</div>
+      <div class="sidebar-card-body" style="padding: 8px 12px;">
+        <div class="risk-item"><span class="risk-dot risk-high"></span><span>NIM compression from rate cuts</span></div>
+        <div class="risk-item"><span class="risk-dot risk-high"></span><span>China property credit exposure</span></div>
+        <div class="risk-item"><span class="risk-dot risk-med"></span><span>Singapore macro slowdown</span></div>
+        <div class="risk-item"><span class="risk-dot risk-med"></span><span>Fintech competition</span></div>
+        <div class="risk-item"><span class="risk-dot risk-low"></span><span>Regulatory capital changes</span></div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-card-head">Tools used</div>
+      <div class="sidebar-card-body">
+        <div class="kv-row"><span class="kv-key">Modelling</span><span class="kv-val">Excel</span></div>
+        <div class="kv-row"><span class="kv-key">Data source</span><span class="kv-val">SGX / MAS</span></div>
+        <div class="kv-row"><span class="kv-key">Valuation</span><span class="kv-val">P/E · P/B · DCF</span></div>
+        <div class="kv-row"><span class="kv-key">Framework</span><span class="kv-val">SWOT · Porter's 5</span></div>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p class="footer-disclaimer">This report is prepared for portfolio demonstration purposes only. It does not constitute financial advice. All figures are illustrative and based on publicly available data. Past performance is not indicative of future results.</p>
+  <div class="author-tag">
+    Prepared by: Patricia Susanto<br>
+    Finance & Equity Research Portfolio<br>
+    June 2025
+  </div>
+</footer>
+
+<script>
+const profitCtx = document.getElementById('profitChart').getContext('2d');
+new Chart(profitCtx, {
+  type: 'bar',
+  data: {
+    labels: ['FY2020', 'FY2021', 'FY2022', 'FY2023', 'FY2024'],
+    datasets: [{
+      label: 'Net Profit (SGD B)',
+      data: [4.7, 6.8, 8.2, 9.4, 10.3],
+      backgroundColor: ['#d3d1c7','#d3d1c7','#d3d1c7','#d3d1c7','#0f0e0c'],
+      borderRadius: 2,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => ' SGD ' + ctx.parsed.y.toFixed(1) + 'B'
+        }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { family: "'DM Mono'", size: 11 }, color: '#7a7870' } },
+      y: {
+        grid: { color: 'rgba(15,14,12,0.07)' },
+        ticks: {
+          font: { family: "'DM Mono'", size: 11 },
+          color: '#7a7870',
+          callback: (v) => 'S$' + v.toFixed(0) + 'B'
+        },
+        beginAtZero: true
+      }
+    }
+  }
+});
+
+const revCtx = document.getElementById('revenueChart').getContext('2d');
+new Chart(revCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Net interest income', 'Non-interest income'],
+    datasets: [{
+      data: [68, 32],
+      backgroundColor: ['#0f0e0c', '#b8892a'],
+      borderWidth: 0,
+      hoverOffset: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: (ctx) => ' ' + ctx.parsed + '%' } }
+    }
+  }
+});
+</script>
+</body>
+</html>
